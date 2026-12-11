@@ -35,6 +35,17 @@ set(SOURCES
     src/ota/TeensyOta.cpp
 )
 
+# ---- Core command handlers (routed by dispatchCommand in main.cpp) ----
+set(COMMAND_SOURCES
+    src/commands/CommandContext.cpp
+    src/commands/PowerCommands.cpp
+    src/commands/SystemCommands.cpp
+    src/commands/TuningCommands.cpp
+    src/commands/DriveCommands.cpp
+    src/commands/OtaCommands.cpp
+    src/commands/DiagCommands.cpp
+)
+
 # ---- Module system ------------------------------------------
 set(MODULE_FRAMEWORK
     src/module/ModuleRegistry.cpp
@@ -44,7 +55,7 @@ set(MODULE_FRAMEWORK
 # Auto-discover all modules under src/modules/*/
 file(GLOB_RECURSE MODULE_SOURCES src/modules/*/*.cpp)
 
-add_executable(rover_server ${SOURCES} ${MODULE_FRAMEWORK} ${MODULE_SOURCES})
+add_executable(rover_server ${SOURCES} ${COMMAND_SOURCES} ${MODULE_FRAMEWORK} ${MODULE_SOURCES})
 
 target_include_directories(rover_server PRIVATE
     src
