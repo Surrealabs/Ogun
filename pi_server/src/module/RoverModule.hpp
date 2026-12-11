@@ -12,6 +12,7 @@
 #include <map>
 #include <functional>
 #include <regex>
+#include "util/JsonLite.hpp"
 
 class TeensyBridge;
 class GpioController;
@@ -51,25 +52,17 @@ public:
     }
 
     // ---- Tiny JSON helpers (so modules don't need a dep) ----
+    // Thin wrappers over util/JsonLite.hpp (shared with the core).
     static std::string jStr(const std::string& json, const std::string& key) {
-        std::regex re("\"" + key + "\"\\s*:\\s*\"([^\"]+)\"");
-        std::smatch m;
-        return std::regex_search(json, m, re) ? m[1].str() : "";
+        return jsonStr(json, key);
     }
     static float jFloat(const std::string& json, const std::string& key) {
-        std::regex re("\"" + key + "\"\\s*:\\s*([\\-0-9.]+)");
-        std::smatch m;
-        return std::regex_search(json, m, re) ? std::stof(m[1].str()) : 0.f;
+        return jsonFloat(json, key);
     }
     static int jInt(const std::string& json, const std::string& key) {
-        std::regex re("\"" + key + "\"\\s*:\\s*([\\-0-9]+)");
-        std::smatch m;
-        return std::regex_search(json, m, re) ? std::stoi(m[1].str()) : 0;
+        return jsonInt(json, key);
     }
     static bool jBool(const std::string& json, const std::string& key) {
-        std::regex re("\"" + key + "\"\\s*:\\s*(true|false)");
-        std::smatch m;
-        if (!std::regex_search(json, m, re)) return false;
-        return m[1].str() == "true";
+        return jsonBool(json, key);
     }
 };

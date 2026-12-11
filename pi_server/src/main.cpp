@@ -8,6 +8,7 @@
 #include "ota/TeensyOta.hpp"
 #include "module/ModuleRegistry.hpp"
 #include "module/ModuleConf.hpp"
+#include "util/JsonLite.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -31,29 +32,6 @@ static std::atomic<bool> gRunning{true};
 static std::atomic<bool> gUpdateCheckBusy{false};
 
 void sigHandler(int) { gRunning = false; }
-
-// ---- Minimal JSON value extractor (single-key) -------------
-static std::string jsonStr(const std::string& json, const std::string& key) {
-    std::regex re("\"" + key + "\"\\s*:\\s*\"([^\"]+)\"");
-    std::smatch m;
-    return std::regex_search(json, m, re) ? m[1].str() : "";
-}
-static float jsonFloat(const std::string& json, const std::string& key) {
-    std::regex re("\"" + key + "\"\\s*:\\s*([\\-0-9.]+)");
-    std::smatch m;
-    return std::regex_search(json, m, re) ? std::stof(m[1].str()) : 0.f;
-}
-static bool jsonBool(const std::string& json, const std::string& key) {
-    std::regex re("\"" + key + "\"\\s*:\\s*(true|false)");
-    std::smatch m;
-    if (!std::regex_search(json, m, re)) return false;
-    return m[1].str() == "true";
-}
-static int jsonInt(const std::string& json, const std::string& key) {
-    std::regex re("\"" + key + "\"\\s*:\\s*([\\-0-9]+)");
-    std::smatch m;
-    return std::regex_search(json, m, re) ? std::stoi(m[1].str()) : 0;
-}
 
 // ---- Build a telemetry JSON from sensors + gpio state ------
 static std::string buildTelemetry(const TeensySensors& s,
