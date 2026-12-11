@@ -5,6 +5,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type")
 
+# ---- Optional subsystems (default ON: default build unchanged) ----
+option(ROVER_WITH_CAMERA "Build V4L2 capture + MJPEG camera streaming (needs libjpeg)" ON)
+
 # ---- Find packages -----------------------------------------
 find_package(PkgConfig REQUIRED)
 
@@ -14,8 +17,10 @@ pkg_check_modules(GPIOD REQUIRED libgpiod)
 # libsystemd (watchdog notify)
 pkg_check_modules(SYSTEMD REQUIRED libsystemd)
 
-# libjpeg
-find_package(JPEG REQUIRED)
+# libjpeg (camera only)
+if(ROVER_WITH_CAMERA)
+    find_package(JPEG REQUIRED)
+endif()
 
 # OpenSSL (for WebSocket SHA1/Base64)
 find_package(OpenSSL REQUIRED)
@@ -30,10 +35,13 @@ set(SOURCES
     src/serial/TeensyBridge.cpp
     src/wifi/WifiServer.cpp
     src/webui/WebUiServer.cpp
-    src/camera/CameraStream.cpp
     src/gpio/GpioController.cpp
     src/ota/TeensyOta.cpp
 )
+
+if(ROVER_WITH_CAMERA)
+    list(APPEND SOURCES src/camera/CameraStream.cpp)
+endif()
 
 # ---- Core command handlers (routed by dispatchCommand in main.cpp) ----
 set(COMMAND_SOURCES
@@ -63,6 +71,12 @@ target_include_directories(rover_server PRIVATE
     ${JPEG_INCLUDE_DIRS}
     ${SYSTEMD_INCLUDE_DIRS}
 )
+
+if(ROVER_WITH_CAMERA)
+    target_compile_definitions(rover_server PRIVATE ROVER_WITH_CAMERA=1)
+else()
+    target_compile_definitions(rover_server PRIVATE ROVER_WITH_CAMERA=0)
+endif()
 
 target_link_libraries(rover_server PRIVATE
     ${GPIOD_LIBRARIES}
@@ -98,3 +112,4 @@ install(DIRECTORY modules/
 message(STATUS "=== Rover Server Build Configuration ===")
 message(STATUS "  Build type : ${CMAKE_BUILD_TYPE}")
 message(STATUS "  Install to : ${CMAKE_INSTALL_PREFIX}")
+message(STATUS "  Camera     : ${ROVER_WITH_CAMERA}")

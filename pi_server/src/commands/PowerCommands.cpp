@@ -2,7 +2,7 @@
 #include "Protocol.hpp"
 #include "util/JsonLite.hpp"
 #include "serial/TeensyBridge.hpp"
-#include "camera/CameraStream.hpp"
+#include "camera/Camera.hpp"
 
 #include <sstream>
 

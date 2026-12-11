@@ -3,7 +3,7 @@
 #include "serial/TeensyBridge.hpp"
 #include "wifi/WifiServer.hpp"
 #include "webui/WebUiServer.hpp"
-#include "camera/CameraStream.hpp"
+#include "camera/Camera.hpp"
 #include "gpio/GpioController.hpp"
 #include "ota/TeensyOta.hpp"
 #include "module/ModuleRegistry.hpp"
@@ -328,8 +328,12 @@ int main(int argc, char* argv[]) {
     if (telPeriodMs < 20) telPeriodMs = 20;
     std::cout << "[main] All systems running. Press Ctrl+C to stop.\n";
     std::cout << "[main] Web UI:    http://<ip>:" << cfg.webui_port << "\n";
+#if ROVER_WITH_CAMERA
     std::cout << "[main] Cameras:   http://<ip>:" << cfg.cam0_port
               << "  http://<ip>:" << cfg.cam1_port << "\n";
+#else
+    std::cout << "[main] Cameras:   not built (ROVER_WITH_CAMERA=OFF)\n";
+#endif
     std::cout << "[main] WebSocket: ws://<ip>:" << cfg.ws_port << "\n";
     sd_notify(0, "READY=1");  // tell systemd we're up — start watchdog clock
 
